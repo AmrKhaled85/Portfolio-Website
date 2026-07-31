@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "name": "amr-khaled-portfolio",
+  "framework": "vite",
+  "buildCommand": "pnpm --filter client build",
+  "outputDirectory": "apps/client/dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
