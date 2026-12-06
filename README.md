@@ -1,4 +1,4 @@
-# Amr Khaled — Portfolio-Website
+# Amr Khaled — Developer Portfolio
 
 A modern, responsive Developer Portfolio web application built with React 19, Vite, TypeScript, Framer Motion, and Tailwind CSS.
 

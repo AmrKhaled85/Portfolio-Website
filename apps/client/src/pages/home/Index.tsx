@@ -1,4 +1,4 @@
-import { FormEvent, MouseEvent, useEffect, useState } from "react";
+import { MouseEvent, useEffect, useState } from "react";
 import { FaLinkedinIn } from "react-icons/fa";
 import { SiGithub } from "react-icons/si";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -8,35 +8,30 @@ import {
   ArrowRight,
   ArrowUp,
   Award,
-  BriefcaseBusiness,
   Check,
   ChevronRight,
   Code2,
   Download,
   ExternalLink,
-  FileText,
   GraduationCap,
   Mail,
   MapPin,
   Menu,
+  Moon,
   Phone,
-  Send,
   Sparkles,
   Star,
+  Sun,
   X,
 } from "lucide-react";
-import { MediaPlaceholder } from "@/components/MediaPlaceholder";
 import { SectionHeading } from "@/components/SectionHeading";
 import {
-  certificates,
   experiences,
-  featuredProject,
-  navigation,
   projects,
   skillGroups,
-  stats,
   type Project,
 } from "@/data/portfolio";
+import { translations, type Language } from "@/data/translations";
 
 const socialLinks = [
   { label: "GitHub", href: "https://github.com/AmrKhaled85", icon: SiGithub },
@@ -49,7 +44,82 @@ const reveal = {
   visible: { opacity: 1, y: 0 },
 };
 
-function ProjectModal({ project, onClose }: { project: Project | null; onClose: () => void }) {
+function CustomCursor() {
+  const [position, setPosition] = useState({ x: -100, y: -100 });
+  const [pressed, setPressed] = useState(false);
+
+  useEffect(() => {
+    const onMouseMove = (e: MouseEvent) => {
+      setPosition({ x: e.clientX, y: e.clientY });
+    };
+
+    const onMouseDown = () => setPressed(true);
+    const onMouseUp = () => setPressed(false);
+
+    window.addEventListener("mousemove", onMouseMove as unknown as EventListener);
+    window.addEventListener("mousedown", onMouseDown as unknown as EventListener);
+    window.addEventListener("mouseup", onMouseUp as unknown as EventListener);
+
+    return () => {
+      window.removeEventListener("mousemove", onMouseMove as unknown as EventListener);
+      window.removeEventListener("mousedown", onMouseDown as unknown as EventListener);
+      window.removeEventListener("mouseup", onMouseUp as unknown as EventListener);
+    };
+  }, []);
+
+  return (
+    <>
+      <motion.div
+        className="custom-cursor-inner"
+        animate={{
+          x: position.x - 7,
+          y: position.y - 7,
+          scale: pressed ? 0.75 : 1,
+        }}
+        transition={{ type: "spring", damping: 28, stiffness: 400, mass: 0.1 }}
+      />
+      <motion.div
+        className="custom-cursor-outer"
+        animate={{
+          x: position.x - 22,
+          y: position.y - 22,
+          scale: pressed ? 0.88 : 1,
+          borderColor: pressed ? "#7bd8bd" : "rgba(123, 216, 189, 0.4)",
+        }}
+        transition={{ type: "spring", damping: 22, stiffness: 250, mass: 0.3 }}
+      />
+    </>
+  );
+}
+
+function LangSwitchPill({ lang, onChange }: { lang: Language; onChange: () => void }) {
+  return (
+    <button
+      onClick={onChange}
+      className="lang-pill"
+      aria-label="Toggle language"
+      title={lang === "en" ? "Switch to Arabic" : "Switch to English"}
+    >
+      <motion.span
+        className="lang-pill__active"
+        animate={{ x: lang === "en" ? 0 : 33 }}
+        transition={{ type: "spring", stiffness: 450, damping: 30 }}
+      />
+      <span className={`lang-pill__opt ${lang === "en" ? "is-active" : ""}`}>EN</span>
+      <span className={`lang-pill__opt ${lang === "ar" ? "is-active" : ""}`}>ع</span>
+    </button>
+  );
+}
+
+function ProjectModal({
+  project,
+  onClose,
+  t,
+}: {
+  project: Project | null;
+  onClose: () => void;
+  t: typeof translations.en.projects;
+}) {
   const [slide, setSlide] = useState(0);
 
   useEffect(() => {
@@ -96,11 +166,13 @@ function ProjectModal({ project, onClose }: { project: Project | null; onClose: 
             </div>
 
             <div className="modal-gallery">
-              <MediaPlaceholder
-                label={`${project.name} — ${project.gallery[slide]}`}
-                sublabel="Project screenshot will be added here"
-                index={`0${slide + 1}`}
-              />
+              <div style={{ position: "relative", width: "100%", height: "clamp(300px, 42vw, 480px)", overflow: "hidden", borderRadius: "16px", border: "1px solid rgba(145, 194, 181, .15)" }}>
+                <img
+                  src={project.gallery[slide]}
+                  alt={`${project.name} screenshot ${slide + 1}`}
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
+              </div>
               <div className="gallery-controls">
                 <span>{String(slide + 1).padStart(2, "0")} / {String(project.gallery.length).padStart(2, "0")}</span>
                 <div>
@@ -112,26 +184,26 @@ function ProjectModal({ project, onClose }: { project: Project | null; onClose: 
 
             <div className="project-modal__details">
               <div>
-                <h3>Features</h3>
+                <h3>{t.features}</h3>
                 <ul>{project.features.map((item) => <li key={item}><Check size={15} />{item}</li>)}</ul>
               </div>
               <div>
-                <h3>My contribution</h3>
+                <h3>{t.contribution}</h3>
                 <ul>{project.contribution.map((item) => <li key={item}><Check size={15} />{item}</li>)}</ul>
               </div>
               <div>
-                <h3>Challenges</h3>
+                <h3>{t.challenges}</h3>
                 <ul>{project.challenges.map((item) => <li key={item}><Check size={15} />{item}</li>)}</ul>
               </div>
               <div>
-                <h3>Technologies</h3>
+                <h3>{t.technologies}</h3>
                 <div className="tag-list">{project.tech.map((item) => <span key={item}>{item}</span>)}</div>
               </div>
             </div>
 
             <div className="modal-actions">
-              {project.github ? <a className="button button--primary" href={project.github} target="_blank" rel="noreferrer"><SiGithub />GitHub</a> : null}
-              {project.demo ? <a className="button button--secondary" href={project.demo} target="_blank" rel="noreferrer"><ExternalLink />Live demo</a> : null}
+              {project.github ? <a className="button button--primary" href={project.github} target="_blank" rel="noreferrer"><SiGithub />{t.github}</a> : null}
+              {project.demo ? <a className="button button--secondary" href={project.demo} target="_blank" rel="noreferrer"><ExternalLink />{t.liveDemo}</a> : null}
               {project.status ? <span className="project-status">{project.status}</span> : null}
             </div>
           </motion.div>
@@ -147,8 +219,24 @@ export default function Index() {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [featuredSlide, setFeaturedSlide] = useState(0);
-  const [formSent, setFormSent] = useState(false);
+
+  const [lang, setLang] = useState<Language>("en");
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+
+  const t = translations[lang];
+
+  useEffect(() => {
+    document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    document.documentElement.setAttribute("lang", lang);
+  }, [lang]);
+
+  useEffect(() => {
+    if (theme === "light") {
+      document.documentElement.classList.add("light");
+    } else {
+      document.documentElement.classList.remove("light");
+    }
+  }, [theme]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30);
@@ -159,7 +247,7 @@ export default function Index() {
       (entries) => entries.forEach((entry) => entry.isIntersecting && setActiveSection(entry.target.id)),
       { rootMargin: "-35% 0px -55%", threshold: 0.01 },
     );
-    navigation.forEach(({ href }) => {
+    t.nav.forEach(({ href }) => {
       const element = document.querySelector(href);
       if (element) observer.observe(element);
     });
@@ -167,42 +255,64 @@ export default function Index() {
       window.removeEventListener("scroll", onScroll);
       observer.disconnect();
     };
-  }, []);
+  }, [t.nav]);
 
-  const submitContact = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const subject = encodeURIComponent(`Portfolio enquiry from ${form.get("name")}`);
-    const body = encodeURIComponent(`From: ${form.get("name")}\nEmail: ${form.get("email")}\n\n${form.get("message")}`);
-    setFormSent(true);
-    window.location.href = `mailto:amrkhaled061@gmail.com?subject=${subject}&body=${body}`;
-  };
+  const toggleLang = () => setLang((prev) => (prev === "en" ? "ar" : "en"));
+  const toggleTheme = () => setTheme((prev) => (prev === "dark" ? "light" : "dark"));
 
   return (
     <div className="site-shell">
+      <CustomCursor />
       <a className="skip-link" href="#main">Skip to content</a>
 
       {/* @section: sticky-navigation */}
       <header className={`site-nav ${scrolled ? "site-nav--scrolled" : ""}`}>
         <a href="#home" className="wordmark" aria-label="Amr Khaled home">
-          <span>AK</span><span className="wordmark__text">Amr Khaled</span>
+          <span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m18 16 4-4-4-4"/>
+              <path d="m6 8-4 4 4 4"/>
+              <path d="m14.5 4-5 16"/>
+            </svg>
+          </span>
+          <span className="wordmark__text">Amr Khaled</span>
         </a>
+
         <nav className="desktop-nav" aria-label="Primary navigation">
-          {navigation.map((item) => (
+          {t.nav.map((item) => (
             <a key={item.href} href={item.href} className={activeSection === item.href.slice(1) ? "is-active" : ""}>{item.label}</a>
           ))}
         </nav>
-        <a className="nav-resume" href="/Amr_Khaled_Sayed_Resume.pdf" download><Download size={16} />Download CV</a>
+
+        <div className="nav-actions">
+          <LangSwitchPill lang={lang} onChange={toggleLang} />
+          <button onClick={toggleTheme} className="nav-icon-btn" title="Toggle Theme (Light / Dark)" aria-label="Toggle theme">
+            {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+          </button>
+          <a className="nav-resume" href="/Amr_Khaled_Sayed_Resume_ATS_Word_Version.pdf" download>
+            <Download size={15} />
+            <span>{t.hero.downloadCv}</span>
+          </a>
+        </div>
+
         <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="Toggle navigation">
           {menuOpen ? <X /> : <Menu />}
         </button>
         <AnimatePresence>
           {menuOpen ? (
             <motion.nav className="mobile-nav" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} aria-label="Mobile navigation">
-              {navigation.map((item, index) => (
+              {t.nav.map((item, index) => (
                 <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}><span>0{index + 1}</span>{item.label}</a>
               ))}
-              <a className="button button--primary" href="/Amr_Khaled_Sayed_Resume.pdf" download><Download />Download CV</a>
+              <div style={{ display: "flex", gap: "10px", marginTop: "12px", alignItems: "center", justifyContent: "space-between" }}>
+                <LangSwitchPill lang={lang} onChange={toggleLang} />
+                <button onClick={toggleTheme} className="nav-icon-btn">
+                  {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+                </button>
+              </div>
+              <a className="button button--primary" href="/Amr_Khaled_Sayed_Resume_ATS_Word_Version.pdf" download style={{ marginTop: "12px" }}>
+                <Download />{t.hero.downloadCv}
+              </a>
             </motion.nav>
           ) : null}
         </AnimatePresence>
@@ -213,19 +323,18 @@ export default function Index() {
         <section id="home" className="hero section-pad">
           <div className="hero__ambient" aria-hidden="true"><span /><span /></div>
           <motion.div className="hero__copy" initial="hidden" animate="visible" variants={reveal} transition={{ duration: 0.65 }}>
-            <div className="availability"><span />Available for frontend opportunities</div>
-            <p className="hero__hello">Hello, I’m</p>
-            <h1>Amr<span>Sayed.</span></h1>
-            <div className="hero__role"><span>React Front-End Developer</span><span>Based in Assiut, Egypt</span></div>
-            <p className="hero__intro">
-              I build responsive, scalable, and user-friendly web applications—turning product ideas into thoughtful interfaces with clean code and reliable front-end architecture.
-            </p>
+            <p className="hero__hello">{t.hero.hello}</p>
+            <h1>Amr Khaled<span>Sayed</span></h1>
+            <div className="hero__role"><span>{t.hero.role}</span></div>
+            <p className="hero__intro">{t.hero.intro}</p>
             <div className="hero__actions">
-              <a className="button button--primary" href="#projects">View projects <ArrowDown /></a>
-              <a className="button button--secondary" href="/Amr_Khaled_Sayed_Resume.pdf" download><Download />Download CV</a>
+              <a className="button button--primary" href="#projects">{t.hero.viewProjects} <ArrowDown /></a>
+              <a className="button button--secondary" href="/Amr_Khaled_Sayed_Resume_ATS_Word_Version.pdf" download><Download />{t.hero.downloadCv}</a>
             </div>
             <div className="hero__socials">
-              {socialLinks.map(({ label, href, icon: Icon }) => <a key={label} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"><Icon /><span>{label}</span></a>)}
+              {socialLinks.map(({ label, href, icon: Icon }) => (
+                <a key={label} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"><Icon /><span>{label}</span></a>
+              ))}
             </div>
           </motion.div>
 
@@ -237,28 +346,34 @@ export default function Index() {
           >
             <div className="portrait-orbit" aria-hidden="true"><span>REACT</span><span>TYPESCRIPT</span></div>
             <motion.div animate={reduceMotion ? undefined : { y: [0, -9, 0] }} transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}>
-              <MediaPlaceholder label="Professional profile photo" sublabel="Upload your final portrait to replace this frame" variant="portrait" />
+              <div className="portrait-frame" style={{ position: "relative", overflow: "hidden", minHeight: "540px", width: "100%", border: "1px solid rgba(145, 194, 181, .2)", borderRadius: "46% 46% 18px 18px", boxShadow: "0 20px 50px rgba(0,0,0,0.3)" }}>
+                <img
+                  src="/images/1.jpg"
+                  alt="Amr Khaled"
+                  style={{ width: "100%", height: "100%", minHeight: "540px", objectFit: "cover", borderRadius: "46% 46% 18px 18px" }}
+                />
+              </div>
             </motion.div>
-            <div className="portrait-note"><Code2 /><span><strong>Front-end focus</strong>Reusable systems · Responsive UX</span></div>
+            <div className="portrait-note"><Code2 /><span><strong>{t.hero.focusTitle}</strong>{t.hero.focusSub}</span></div>
           </motion.div>
-          <div className="hero__scroll"><span>Scroll to explore</span><i /></div>
+          <div className="hero__scroll"><span>{t.hero.scrollText}</span><i /></div>
         </section>
 
         {/* @section: about */}
         <section id="about" className="about section-pad section-boundary">
-          <SectionHeading index="01" eyebrow="About" title="Engineering interfaces with intent." description="A business-minded developer who cares equally about how a product works, how it feels, and how well it scales." />
+          <SectionHeading index={t.about.index} eyebrow={t.about.eyebrow} title={t.about.title} description={t.about.description} />
           <div className="about__story">
             <div className="about__lead">
-              <p>I’m a Frontend Developer specializing in React.js with a strong foundation in modern web development.</p>
+              <p>{t.about.lead}</p>
             </div>
             <div className="about__body">
-              <p>My work combines React, TypeScript, JavaScript, Tailwind CSS, and REST APIs to create interfaces that stay clear and dependable across devices.</p>
-              <p>As a DEPI and NTI graduate, I’ve gained hands-on experience delivering real-world projects and collaborating in team environments. I’m passionate about clean code, practical problem-solving, and continuous technical growth.</p>
-              <div className="about__objective"><Sparkles /><span><strong>Career objective</strong>Contribute to ambitious product teams where thoughtful frontend engineering creates measurable user value.</span></div>
+              <p>{t.about.body1}</p>
+              <p>{t.about.body2}</p>
+              <div className="about__objective"><Sparkles /><span><strong>{t.about.objectiveTitle}</strong>{t.about.objectiveDesc}</span></div>
             </div>
           </div>
           <div className="stats-grid">
-            {stats.map((stat, index) => (
+            {t.about.stats.map((stat, index) => (
               <motion.article key={stat.label} className={`stat-card stat-card--${index + 1}`} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} variants={reveal} transition={{ delay: index * 0.07 }}>
                 <span className="stat-card__index">0{index + 1}</span>
                 <strong>{stat.value}</strong>
@@ -269,83 +384,132 @@ export default function Index() {
           </div>
         </section>
 
+        {/* @section: education */}
+        <section id="education" className="education section-pad section-boundary">
+          <SectionHeading index={t.education.index} eyebrow={t.education.eyebrow} title={t.education.title} description={t.education.description} />
+          <motion.article className="education-card" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} variants={reveal}>
+            <div className="education-card__header">
+              <GraduationCap size={28} className="education-card__icon" />
+              <div>
+                <h3>{t.education.institution}</h3>
+                <p className="education-card__degree">{t.education.degree}</p>
+              </div>
+            </div>
+            <div className="education-card__meta">
+              <span>{t.education.period}</span>
+              <span className="education-card__gpa">{t.education.gpa}</span>
+            </div>
+          </motion.article>
+        </section>
+
         {/* @section: skills */}
         <section id="skills" className="skills section-pad section-boundary">
-          <SectionHeading index="02" eyebrow="Skills" title="A focused toolkit for modern products." description="From semantic interfaces to connected applications, every tool supports a clear role in the delivery process." />
+          <SectionHeading index={t.skills.index} eyebrow={t.skills.eyebrow} title={t.skills.title} description={t.skills.description} />
           <div className="skill-groups">
             {skillGroups.map((group, groupIndex) => (
               <motion.article className={`skill-group skill-group--${groupIndex + 1}`} key={group.title} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.18 }} variants={reveal}>
-                <div className="skill-group__head"><span>{group.eyebrow}</span><h3>{group.title}</h3></div>
+                <div className="skill-group__head">
+                  <span>{t.skills.groups[groupIndex]?.eyebrow || group.eyebrow}</span>
+                  <h3>{t.skills.groups[groupIndex]?.title || group.title}</h3>
+                </div>
                 <div className="skill-grid">
                   {group.skills.map(({ name, icon: Icon }) => <div className="skill-item" key={name}><Icon /><span>{name}</span></div>)}
                 </div>
               </motion.article>
             ))}
           </div>
-          <div className="concept-strip"><span>Also grounded in</span><p>Responsive Web Design · REST API Integration · Cross-Browser Testing · UI/UX Principles · Performance Optimization</p></div>
+          <div className="concept-strip"><span>{t.skills.conceptLabel}</span><p>{t.skills.conceptDesc}</p></div>
         </section>
 
         {/* @section: experience */}
         <section id="experience" className="experience section-pad section-boundary">
-          <SectionHeading index="03" eyebrow="Experience" title="Learning through real delivery." description="A timeline shaped by technical training, collaborative projects, business exposure, freelance delivery, and customer empathy." />
+          <SectionHeading index={t.experience.index} eyebrow={t.experience.eyebrow} title={t.experience.title} description={t.experience.description} />
           <div className="timeline">
-            {experiences.map((experience, index) => (
-              <motion.article className="timeline-item" key={`${experience.company}-${experience.period}`} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} variants={reveal}>
-                <div className="timeline-item__number">{String(index + 1).padStart(2, "0")}</div>
-                <div className="timeline-item__period">{experience.period}</div>
-                <div className="timeline-item__content">
-                  <h3>{experience.role}</h3>
-                  <p className="timeline-item__company">{experience.company}<span><MapPin />{experience.location}</span></p>
-                  <ul>{experience.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
-                </div>
-              </motion.article>
-            ))}
+            {experiences.map((experience, index) => {
+              const trItem = t.experience.items[index];
+              const role = trItem?.role || experience.role;
+              const company = trItem?.company || experience.company;
+              const location = trItem?.location || experience.location;
+              const period = trItem?.period || experience.period;
+
+              return (
+                <motion.article className="timeline-item" key={`${experience.company}-${experience.period}`} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} variants={reveal}>
+                  <div className="timeline-item__number">{String(index + 1).padStart(2, "0")}</div>
+                  <div className="timeline-item__period">{period}</div>
+                  <div className="timeline-item__content">
+                    <h3>{role}</h3>
+                    <p className="timeline-item__company">{company}<span><MapPin />{location}</span></p>
+
+                    {trItem?.details && trItem.details.length > 0 ? (
+                      <ul>{trItem.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
+                    ) : experience.details && experience.details.length > 0 ? (
+                      <ul>{experience.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
+                    ) : null}
+
+                    {experience.projects && experience.projects.length > 0 ? (
+                      <div className="experience-projects" style={{ marginTop: "18px", display: "grid", gap: "22px" }}>
+                        {experience.projects.map((proj, pIdx) => {
+                          const trProj = trItem?.projects?.[pIdx];
+                          const projTitle = trProj?.title || proj.title;
+                          const projDetails = trProj?.details || proj.details;
+                          const btnLabel = proj.actionBtn?.label === "View Review" ? t.experience.viewReview : t.experience.viewProof;
+
+                          return (
+                            <div key={proj.title} className="experience-project-item">
+                              <h4 style={{ margin: "0 0 8px", color: "#e3eae6", fontSize: "14px", fontWeight: 600 }}>{projTitle}</h4>
+                              <ul>
+                                {projDetails.map((detail) => (
+                                  <li key={detail}>{detail}</li>
+                                ))}
+                              </ul>
+                              {proj.actionBtn ? (
+                                <div style={{ marginTop: "12px" }}>
+                                  <a href={proj.actionBtn.href} target="_blank" rel="noreferrer" className="button button--secondary" style={{ minHeight: "36px", padding: "0 14px", fontSize: "11px" }}>
+                                    {proj.actionBtn.label === "View Review" ? <Star size={14} /> : <ExternalLink size={14} />}
+                                    {btnLabel}
+                                  </a>
+                                </div>
+                              ) : null}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+
+                    {experience.actionBtn ? (
+                      <div style={{ marginTop: "16px" }}>
+                        <a href={experience.actionBtn.href} target="_blank" rel="noreferrer" className="button button--secondary" style={{ minHeight: "38px", padding: "0 16px", fontSize: "11px" }}>
+                          {experience.actionBtn.label === "View Review" ? <Star size={14} /> : <Award size={14} />}
+                          {experience.actionBtn.label === "View Review" ? t.experience.viewReview : t.experience.viewCert}
+                          <ExternalLink size={13} style={{ marginLeft: "4px" }} />
+                        </a>
+                      </div>
+                    ) : null}
+                  </div>
+                </motion.article>
+              );
+            })}
           </div>
         </section>
 
-        {/* @section: featured-project */}
+        {/* @section: projects */}
         <section id="projects" className="projects section-pad section-boundary">
-          <SectionHeading index="04" eyebrow="Selected work" title="Hujrah—housing, made more human." description="The flagship project: a full product story covering discovery, trust, authentication, and the path from browsing to contact." />
-          <motion.article className="featured-project" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.12 }} variants={reveal}>
-            <div className="featured-project__topline"><span>Flagship case study · {featuredProject.year}</span><span>01 / Featured</span></div>
-            <div className="featured-project__gallery">
-              <MediaPlaceholder label={`Hujrah — ${featuredProject.gallery[featuredSlide]}`} sublabel="Upload Hujrah screenshots to replace this gallery frame" index={`0${featuredSlide + 1}`} />
-              <div className="gallery-controls gallery-controls--overlay">
-                <span>{String(featuredSlide + 1).padStart(2, "0")} / {String(featuredProject.gallery.length).padStart(2, "0")}</span>
-                <div>
-                  <button onClick={() => setFeaturedSlide((featuredSlide - 1 + featuredProject.gallery.length) % featuredProject.gallery.length)} aria-label="Previous Hujrah screenshot"><ArrowLeft /></button>
-                  <button onClick={() => setFeaturedSlide((featuredSlide + 1) % featuredProject.gallery.length)} aria-label="Next Hujrah screenshot"><ArrowRight /></button>
-                </div>
-              </div>
-            </div>
-            <div className="featured-project__content">
-              <div className="featured-project__intro"><span>{featuredProject.category}</span><h3>{featuredProject.name}</h3><p>{featuredProject.description}</p></div>
-              <div className="featured-project__facts">
-                <div><h4>Core features</h4><ul>{featuredProject.features.map((item) => <li key={item}><Check />{item}</li>)}</ul></div>
-                <div><h4>My contribution</h4><ul>{featuredProject.contribution.map((item) => <li key={item}><Check />{item}</li>)}</ul></div>
-                <div><h4>Challenges</h4><ul>{featuredProject.challenges.map((item) => <li key={item}><Check />{item}</li>)}</ul></div>
-              </div>
-              <div className="featured-project__footer">
-                <div className="tag-list">{featuredProject.tech.map((tech) => <span key={tech}>{tech}</span>)}</div>
-                <div className="project-actions"><a href={featuredProject.github} target="_blank" rel="noreferrer" className="button button--secondary"><SiGithub />GitHub</a><a href={featuredProject.demo} target="_blank" rel="noreferrer" className="button button--primary"><ExternalLink />Live demo</a></div>
-              </div>
-            </div>
-          </motion.article>
-
-          <div className="projects-heading"><span>More selected projects</span><p>Open any project for its full case-study view.</p></div>
+          <SectionHeading index={t.projects.index} eyebrow={t.projects.eyebrow} title={t.projects.title} description={t.projects.description} />
           <div className="project-grid">
             {projects.map((project, index) => (
               <motion.article className={`project-card project-card--${index + 1}`} key={project.id} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.15 }} variants={reveal} transition={{ delay: (index % 2) * 0.08 }}>
                 <button className="project-card__open" onClick={() => setSelectedProject(project)} aria-label={`View ${project.name} details`}>
-                  <MediaPlaceholder label={`${project.name} screenshot`} sublabel="Project image placeholder" index={`0${index + 2}`} />
-                  <span className="project-card__arrow"><ArrowRight /></span>
+                  <div className="project-card__image-wrapper" style={{ position: "relative", width: "100%", height: "260px", overflow: "hidden", borderRadius: "14px" }}>
+                    <img src={project.image} alt={project.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    <span className="project-card__arrow"><ArrowRight /></span>
+                  </div>
                 </button>
                 <div className="project-card__meta"><span>{project.category}</span><span>{project.year}</span></div>
                 <h3>{project.name}</h3>
                 <p>{project.description}</p>
                 <div className="project-card__tech">{project.tech.slice(0, 4).map((tech) => <span key={tech}>{tech}</span>)}</div>
                 <div className="project-card__links">
-                  <button onClick={() => setSelectedProject(project)}>View case study <ChevronRight /></button>
+                  <button onClick={() => setSelectedProject(project)}>{t.projects.viewCase} <ChevronRight /></button>
                   {project.github ? <a href={project.github} target="_blank" rel="noreferrer" aria-label={`${project.name} GitHub`}><SiGithub /></a> : null}
                   {project.demo ? <a href={project.demo} target="_blank" rel="noreferrer" aria-label={`${project.name} live demo`}><ExternalLink /></a> : null}
                 </div>
@@ -354,65 +518,32 @@ export default function Index() {
           </div>
         </section>
 
-        {/* @section: freelance */}
-        <section id="freelance" className="freelance section-pad section-boundary">
-          <SectionHeading index="05" eyebrow="Freelance experience" title="A first client project. A five-star result." description="Real data, a real deadline, and a presentation delivered with the clarity expected in an executive setting." />
-          <div className="freelance-card">
-            <div className="freelance-card__rating"><div><Star fill="currentColor" /><span>5.0</span></div><p>Client rating on Mostaql</p></div>
-            <div className="freelance-card__story">
-              <span>Executive Presentation · Completed</span>
-              <h3>From Excel data to a decision-ready presentation.</h3>
-              <p>I analyzed the supplied spreadsheet, structured its story, and built a polished executive PowerPoint deck. The work was accepted successfully and earned a five-star client review.</p>
-              <div className="freelance-card__metrics"><div><FileText /><span><strong>Project overview</strong>Data-led executive deck</span></div><div><BriefcaseBusiness /><span><strong>Tools used</strong>Excel · PowerPoint</span></div><div><Award /><span><strong>Client satisfaction</strong>Successful delivery</span></div></div>
-            </div>
-            <MediaPlaceholder label="Freelance project proof" sublabel="Mostaql review or presentation screenshot coming soon" />
-          </div>
-        </section>
-
-        {/* @section: certificates */}
-        <section id="certificates" className="certificates section-pad section-boundary">
-          <SectionHeading index="06" eyebrow="Certificates" title="Structured learning, applied in practice." description="Certificate previews are prepared as replaceable slots and will link to the original documents when uploaded." />
-          <div className="certificate-grid">
-            {certificates.map((certificate, index) => (
-              <motion.article className="certificate-card" key={certificate.title} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={reveal} transition={{ delay: index * 0.08 }}>
-                <MediaPlaceholder label={`${certificate.title} certificate`} sublabel="Certificate file coming soon" variant="certificate" index={`0${index + 1}`} />
-                <div className="certificate-card__content"><span><GraduationCap />{certificate.title}</span><h3>{certificate.subtitle}</h3><p>{certificate.description}</p><button disabled title="Certificate will be available after upload">View certificate <ExternalLink /></button></div>
-              </motion.article>
-            ))}
-          </div>
-        </section>
-
         {/* @section: contact */}
         <section id="contact" className="contact section-pad section-boundary">
-          <div className="contact__intro">
-            <span className="section-kicker"><span>07</span>Contact</span>
-            <h2>Let’s build something<br /><em>clear and useful.</em></h2>
-            <p>I’m open to frontend roles, collaborative product work, and freelance projects where design quality and implementation discipline both matter.</p>
-            <div className="contact-links">
-              <a href="mailto:amrkhaled061@gmail.com"><Mail /><span><small>Email</small>amrkhaled061@gmail.com</span></a>
-              <a href="tel:+201060874820"><Phone /><span><small>Phone</small>+20 106 087 4820</span></a>
-              <a href="https://github.com/AmrKhaled85" target="_blank" rel="noreferrer"><SiGithub /><span><small>GitHub</small>@AmrKhaled85</span></a>
-              <a href="https://linkedin.com/in/amr-khaled-6bb539283" target="_blank" rel="noreferrer"><FaLinkedinIn /><span><small>LinkedIn</small>Amr Khaled</span></a>
+          <div className="contact__intro" style={{ gridColumn: "1 / -1" }}>
+            <span className="section-kicker"><span>{t.contact.index}</span>{t.contact.eyebrow}</span>
+            <h2>{t.contact.title}</h2>
+            <p>{t.contact.description}</p>
+            <div className="contact-links" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", marginTop: "40px" }}>
+              <a href="mailto:amrkhaled061@gmail.com"><Mail /><span><small>{t.contact.email}</small>amrkhaled061@gmail.com</span></a>
+              <a href="tel:+201060874820"><Phone /><span><small>{t.contact.phone}</small>+20 106 087 4820</span></a>
+              <a href="#home"><MapPin /><span><small>{t.contact.location}</small>{t.contact.locationVal}</span></a>
+              <a href="https://github.com/AmrKhaled85" target="_blank" rel="noreferrer"><SiGithub /><span><small>{t.contact.github}</small>@AmrKhaled85</span></a>
+              <a href="https://linkedin.com/in/amr-khaled-6bb539283" target="_blank" rel="noreferrer"><FaLinkedinIn /><span><small>{t.contact.linkedin}</small>Amr Khaled</span></a>
+              <a href="https://hujrah.vercel.app" target="_blank" rel="noreferrer"><Code2 /><span><small>{t.contact.portfolio}</small>{t.contact.portfolioVal}</span></a>
             </div>
           </div>
-          <form className="contact-form" onSubmit={submitContact}>
-            <div className="form-row"><label><span>Your name</span><input type="text" name="name" autoComplete="name" required placeholder="How should I address you?" /></label><label><span>Your email</span><input type="email" name="email" autoComplete="email" required placeholder="you@company.com" /></label></div>
-            <label><span>Project or opportunity</span><input type="text" name="subject" placeholder="Frontend role, product project, freelance work…" /></label>
-            <label><span>Message</span><textarea name="message" rows={6} required placeholder="Tell me a little about what you’re working on." /></label>
-            <button className="button button--primary" type="submit"><Send />Open email draft</button>
-            <p className="form-note">{formSent ? "Your email app is opening with the message prepared." : "This form prepares an email in your default mail app—no data is stored."}</p>
-          </form>
         </section>
       </main>
 
       {/* @section: footer */}
       <footer className="site-footer">
-        <div><a href="#home" className="wordmark"><span>AK</span><span className="wordmark__text">Amr Khaled</span></a><p>React Front-End Developer · Assiut, Egypt</p></div>
-        <p>© {new Date().getFullYear()} Amr Khaled Sayed. Built with React & TypeScript.</p>
-        <a href="#home" className="back-to-top">Back to top <ArrowUp /></a>
+        <div><a href="#home" className="wordmark"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg></span><span className="wordmark__text">Amr Khaled</span></a><p>{t.footer.role}</p></div>
+        <p>© {new Date().getFullYear()} {t.footer.rights}</p>
+        <a href="#home" className="back-to-top">{t.footer.backToTop} <ArrowUp /></a>
       </footer>
 
-      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} t={t.projects} />
     </div>
   );
 }
