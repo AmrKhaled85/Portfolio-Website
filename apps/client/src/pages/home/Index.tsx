@@ -324,7 +324,7 @@ export default function Index() {
           <div className="hero__ambient" aria-hidden="true"><span /><span /></div>
           <motion.div className="hero__copy" initial="hidden" animate="visible" variants={reveal} transition={{ duration: 0.65 }}>
             <p className="hero__hello">{t.hero.hello}</p>
-            <h1>Amr Khaled<span>Sayed</span></h1>
+            <h1>Amr<span>Sayed</span></h1>
             <div className="hero__role"><span>{t.hero.role}</span></div>
             <p className="hero__intro">{t.hero.intro}</p>
             <div className="hero__actions">
