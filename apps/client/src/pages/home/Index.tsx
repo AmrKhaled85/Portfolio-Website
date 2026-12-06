@@ -215,7 +215,7 @@ export default function Index() {
           <motion.div className="hero__copy" initial="hidden" animate="visible" variants={reveal} transition={{ duration: 0.65 }}>
             <div className="availability"><span />Available for frontend opportunities</div>
             <p className="hero__hello">Hello, I’m</p>
-            <h1>Amr Khaled<span>Sayed.</span></h1>
+            <h1>Amr<span>Sayed.</span></h1>
             <div className="hero__role"><span>React Front-End Developer</span><span>Based in Assiut, Egypt</span></div>
             <p className="hero__intro">
               I build responsive, scalable, and user-friendly web applications—turning product ideas into thoughtful interfaces with clean code and reliable front-end architecture.
